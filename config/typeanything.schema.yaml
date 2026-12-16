@@ -1,0 +1,150 @@
+# TypeAnything — pinyin → simplified Chinese → on Enter, LLM translates
+# Chinese to the active target language (chosen via tray "Switch Language" menu).
+
+schema:
+  schema_id: typeanything
+  name: TypeAnything
+  version: "0.3"
+  author:
+    - TypeAnything
+  description: |
+    Type Chinese pinyin, press Enter, get target-language translation.
+    Switch target language via the tray icon's "Switch Language" menu.
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, ABC ]
+  - name: simplification
+    reset: 1
+    states: [ 漢字, 汉字 ]
+
+engine:
+  processors:
+    - typeanything_processor
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+  filters:
+    - simplifier@simplification_filter
+    - uniquifier
+
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  algebra:
+    - erase/^xx$/
+    - derive/^([jqxy])u$/$1v/
+    # 模糊音匹配：声母简写（zh→z / ch→c / sh→s）
+    - derive/^([zcs])h/$1/
+    # 首字母缩写：每个音节只输首字母，例如 xz→现在 / bjdx→北京大学
+    - abbrev/^([a-z]).+$/$1/
+    # 多字符前缀缩写：xian→x（声母）OR xian→xi（声母+介音）
+    - abbrev/^([a-z]{2}).+$/$1/
+
+translator:
+  # typeanything.dict.yaml imports luna_pinyin and adds modern terms
+  # (AI / LLM / IT / social-media / network slang) that luna_pinyin's
+  # 2024-02 dict still misses — see typeanything.dict.yaml for the list.
+  dictionary: typeanything
+  prism: typeanything
+  # ----- User-dictionary learning -----
+  # Rime accumulates per-user frequency on every commit. After a few hundred
+  # commits the candidate order reflects the user's typing habits.
+  enable_user_dict: true     # save commits to luna_pinyin.userdb
+  enable_encoder: true       # encode multi-char compositions as new phrases
+  enable_sentence: true      # compose whole sentence as a single candidate
+  enable_completion: true    # surface abbrev / partial matches
+  initial_quality: 1.2       # boost user_dict over base dict slightly
+  preedit_format:
+    - "xform/ /'/"        # show inter-syllable boundary as ' (MS-IME style)
+    - xform/([nljqxy])v/$1ü/
+
+simplification_filter:
+  option_name: simplification
+  opencc_config: t2s.json
+
+# Punctuation: direct single mapping. No candidate-popup ever.
+#
+# The Chinese punctuation lives in the `half_shape` block on purpose.
+# punctuator.cc picks `full_shape` vs `half_shape` from the "full_shape"
+# context option, NOT from ascii_mode. This schema ships no full_shape
+# switch, so the option is always false and `half_shape` is what runs in
+# Chinese mode — exactly where we want 中文标点.
+#   * ascii_mode=true  → ascii_composer passes raw ASCII, punctuator idle
+#   * ascii_mode=false → half_shape below → 中文 punctuation
+# (Putting these in `full_shape` instead would force the whole IME into
+#  全角 mode and turn typed letters into Ｆｕｌｌｗｉｄｔｈ.)
+punctuator:
+  half_shape:
+    " " : " "
+    "," : "，"
+    "." : "。"
+    ";" : "；"
+    ":" : "："
+    "?" : "？"
+    "!" : "！"
+    "\\" : "、"
+    "/" : "／"
+    "(" : "（"
+    ")" : "）"
+    "[" : "「"
+    "]" : "」"
+    "{" : "『"
+    "}" : "』"
+    "<" : "《"
+    ">" : "》"
+    "@" : "@"
+    "#" : "#"
+    "$" : "￥"
+    "%" : "%"
+    "^" : "……"
+    "&" : "&"
+    "*" : "×"
+    "-" : "－"
+    "_" : "——"
+    "=" : "＝"
+    "+" : "＋"
+    "|" : "｜"
+    "`" : "·"
+    "~" : "～"
+    "'" : { pair: [ "'", "'" ] }
+    '"' : { pair: [ "“", "”" ] }
+
+key_binder:
+  import_preset: default
+
+recognizer:
+  import_preset: default
+  patterns:
+    email: "^[A-Za-z][-_.0-9A-Za-z]*@.*$"
+    uppercase: "[A-Z][-_+.'0-9A-Za-z]*$"
+    url: "^(www[.]|https?:|ftp[.:]|mailto:|file:).*$|^[a-z]+[.].+$"
+
+# AI provider config — defaults to DeepSeek (cheap + good Chinese).
+# Replace host/path/model with any OpenAI Chat Completions compatible API:
+#   OpenAI:   host=api.openai.com  path=/v1/chat/completions  model=gpt-4o
+#   Moonshot: host=api.moonshot.cn path=/v1/chat/completions  model=moonshot-v1-8k
+#   Self-hosted vLLM/Ollama: host=your.host  path=/v1/chat/completions
+typeanything:
+  # Local offline model served by Ollama, reached through the local HTTPS bridge.
+  api_key: "ollama-local"
+  model: qwen2.5:7b
+  host: 127.0.0.1
+  path: /v1/chat/completions
+  target_lang: English   # fallback when typeanything_lang.txt absent
+  temperature: 0.2

@@ -1,0 +1,16 @@
+# Generated certs, keys, logs and local runtime data
+data/
+*.pem
+*.key
+*.cer
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local test output
+request.json
+*.tmp
