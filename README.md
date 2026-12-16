@@ -40,7 +40,7 @@ qwen2.5:7b (local GPU/CPU)
 ### 1. Get the project
 
 ```powershell
-git clone https://github.com/<your-username>/typeanything-local.git
+git clone https://github.com/sherryyang669/typeanything-local.git
 cd typeanything-local
 ```
 
