@@ -1,5 +1,7 @@
 # TypeAnything Local Translator
 
+![CI](https://github.com/sherryyang669/typeanything-local/actions/workflows/ci.yml/badge.svg)
+
 Run [TypeAnything](https://github.com/HRDAI/TypeAnything) with a **fully local** translation backend on Windows: TypeAnything → HTTPS 127.0.0.1:443 → local Ollama → Qwen2.5.
 
 No cloud translation API key is needed at runtime. The small HTTPS bridge exists because TypeAnything 0.8.1 sends translation requests to HTTPS port 443, while Ollama serves plain HTTP on port 11434.
@@ -164,6 +166,17 @@ On Windows PowerShell 5.1, use `curl.exe -k` with a JSON file instead of `-SkipC
 curl.exe -k https://127.0.0.1/v1/chat/completions -H "Content-Type: application/json" --data-binary "@request.json"
 ```
 
+## Testing
+
+The integration tests use ephemeral loopback ports and fake HTTP servers. They do not need Ollama, a model, administrator rights, or port 443.
+
+```powershell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+The suite covers health checks, request forwarding, selected-header filtering, chunked request bodies, log privacy, unreachable-upstream errors, certificate generation, and warm-up requests. CI runs the same command on Windows with Python 3.11, 3.12, and 3.13.
+
 ## Project layout
 
 ```
@@ -173,6 +186,8 @@ bridge/warmup.py         keeps the chosen Ollama model loaded
 config/                  example TypeAnything schema + hardened prompts
 scripts/start-local.vbs  hidden launcher for Windows
 scripts/start-local.cmd  console launcher
+tests/test_bridge.py     bridge, certificate, and warm-up integration tests
+.github/workflows/ci.yml  Windows CI for tests and syntax checks
 requirements.txt         Python dependency for certificate generation
 data/                    generated cert/key/logs (not committed)
 ```
@@ -209,6 +224,6 @@ data/                    generated cert/key/logs (not committed)
 
 MIT — see [LICENSE](LICENSE).
 
-## Contributing
+## Contributing and security
 
-Issues and pull requests are welcome. Keep changes focused, update the README when configuration changes, and include a short verification note (commands run and results). Do not commit generated certificates, private keys, logs, model weights, or personal paths.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup and pull-request checklist. Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md); never attach keys, tokens, or user translation content to a public issue. Release history is in [CHANGELOG.md](CHANGELOG.md).

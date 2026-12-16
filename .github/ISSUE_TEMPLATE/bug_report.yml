@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a reproducible problem with the local bridge or setup
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove personal paths, prompts, translations, keys, and tokens before posting.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Release version or commit hash
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - HTTPS bridge
+        - Certificate generation/trust
+        - Ollama warm-up
+        - TypeAnything config/Rime deployment
+        - Windows launcher
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use synthetic text and redact personal information.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Windows version, Python version, Ollama version, model name, TypeAnything version
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Verification already tried
+      description: Output of the health checks and test command, with secrets removed
