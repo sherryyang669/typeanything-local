@@ -20,10 +20,10 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -35,8 +35,7 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Compile Python sources
-        run: |
-          python -m py_compile bridge/proxy.py bridge/make_cert.py bridge/warmup.py tests/test_bridge.py
+        run: python -m compileall -q bridge tests
 
       - name: Run tests
         run: python -m unittest discover -s tests -v

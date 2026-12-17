@@ -9,6 +9,7 @@ import importlib
 import ipaddress
 import json
 import os
+import socket
 import ssl
 import subprocess
 import sys
@@ -208,6 +209,26 @@ class BridgeTests(unittest.TestCase):
         payload = json.loads(body)
         self.assertIn("local translation upstream unavailable", payload["error"])
         self.assertIn("UPSTREAM-ERROR", self.read_log())
+
+    def test_malformed_content_length_returns_400(self):
+        context = ssl._create_unverified_context()
+        raw = socket.create_connection(("127.0.0.1", self.proxy_port), timeout=10)
+        with context.wrap_socket(raw, server_hostname="127.0.0.1") as conn:
+            conn.sendall(
+                b"POST /v1/chat/completions HTTP/1.1\r\n"
+                b"Host: 127.0.0.1\r\n"
+                b"Content-Length: not-a-number\r\n"
+                b"Connection: close\r\n\r\n"
+            )
+            data = b""
+            while True:
+                chunk = conn.recv(4096)
+                if not chunk:
+                    break
+                data += chunk
+        self.assertTrue(data.startswith(b"HTTP/1.1 400"), data[:80])
+        self.assertIn(b'"error":"bad request body"', data)
+        self.assertEqual(FakeOllamaHandler.requests, [])
 
     def test_make_cert_generates_loopback_certificate(self):
         self.assertIn("Generated:", self.cert_output)

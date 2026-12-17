@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/sherryyang669/typeanything-local/actions/workflows/ci.yml/badge.svg)
 
+[中文文档](README.zh-CN.md)
+
 Run [TypeAnything](https://github.com/HRDAI/TypeAnything) with a **fully local** translation backend on Windows: TypeAnything → HTTPS 127.0.0.1:443 → local Ollama → Qwen2.5.
 
 No cloud translation API key is needed at runtime. The small HTTPS bridge exists because TypeAnything 0.8.1 sends translation requests to HTTPS port 443, while Ollama serves plain HTTP on port 11434.
@@ -33,7 +35,7 @@ qwen2.5:7b (local GPU/CPU)
 - Windows 10/11.
 - TypeAnything 0.8.1 installed (a Rime/Weasel build with the `typeanything_processor` plugin).
 - [Ollama](https://ollama.com/) installed and available as `ollama` (or set `OLLAMA_EXE`).
-- Python 3.10+ with the `cryptography` package.
+- Python 3.11+ with the `cryptography` package.
 - A model pulled into Ollama. Default: `qwen2.5:7b` (~4.7 GB, Q4). A smaller model such as `qwen2.5:3b` also works, with lower translation quality.
 - A graphics driver supported by Ollama for GPU acceleration (CPU inference also works).
 
@@ -187,6 +189,7 @@ config/                  example TypeAnything schema + hardened prompts
 scripts/start-local.vbs  hidden launcher for Windows
 scripts/start-local.cmd  console launcher
 tests/test_bridge.py     bridge, certificate, and warm-up integration tests
+tests/test_launchers.py  Windows launcher configuration checks
 .github/workflows/ci.yml  Windows CI for tests and syntax checks
 requirements.txt         Python dependency for certificate generation
 data/                    generated cert/key/logs (not committed)

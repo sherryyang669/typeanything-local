@@ -2,6 +2,15 @@
 
 All notable changes to TypeAnything Local Translator are documented here.
 
+## v0.1.1 — 2026-12-17
+
+- Updated CI to `actions/checkout@v7` and `actions/setup-python@v7`, removing the Node.js 20 deprecation warning.
+- Added a Simplified Chinese README and linked it from the English README.
+- Aligned the documented Python requirement with the CI and contribution guide (Python 3.11+).
+- Added static checks for the Windows console and windowless launchers.
+- Added a regression test for malformed `Content-Length` handling in the bridge.
+- CI syntax checks now compile all files under `bridge/` and `tests/`.
+
 ## v0.1.0 — 2026-12-16
 
 Initial public release.
